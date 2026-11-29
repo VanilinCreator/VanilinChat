@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8f0">
+  <meta name="description" content="Vanilin Chat — твій помічник для розмов, пошуку та створення медіа.">
+  <title>Vanilin Chat</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #fff8f0;
+      --paper: #fffdfb;
+      --pink: #f6dce6;
+      --pink-strong: #df93b1;
+      --blue: #dceef5;
+      --blue-strong: #78b6cf;
+      --ink: #342e32;
+      --muted: #82777d;
+      --line: #eee2e4;
+      --shadow: 0 12px 38px #6d445015;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--cream); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    button, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 276px 1fr; }
+    aside { background: #fffdfb; border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 5px 8px 14px; font-size: 18px; font-weight: 750; }
+    .logo { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(140deg,var(--pink),var(--blue)); font-size: 21px; }
+    .new-chat, .nav-btn, .chat-item, .profile { width: 100%; border: 0; text-align: left; border-radius: 12px; background: transparent; padding: 10px 12px; }
+    .new-chat { background: var(--pink); font-weight: 650; }
+    .new-chat:hover, .nav-btn:hover, .chat-item:hover { background: #f8edf0; }
+    .section-title { padding: 6px 10px 0; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .history { display: grid; gap: 3px; overflow: auto; }
+    .chat-item { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    .chat-item.active { background: var(--blue); }
+    .spacer { flex: 1; }
+    .connection { margin: 0 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; }
+    .connection strong { display: block; color: #986a7b; font-size: 13px; }
+    .profile { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 8px 4px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); font-weight: 700; }
+    main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #eee2e499; background: #fff8f0cc; }
+    .model { color: var(--muted); font-size: 13px; }
+    .badge { background: var(--blue); border-radius: 999px; padding: 6px 10px; color: #487b8f; font-size: 12px; font-weight: 650; }
+    .view { width: min(900px, 100%); margin: 0 auto; padding: 32px 24px; display: flex; flex-direction: column; flex: 1; }
+    .welcome { margin: auto 0 22px; text-align: center; }
+    .welcome .hero { font-size: clamp(28px,4vw,42px); letter-spacing: -.04em; margin: 0 0 8px; }
+    .welcome p { margin: 0; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 22px 0 28px; }
+    .feature { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--paper); text-align: left; box-shadow: 0 3px 12px #6d445008; }
+    .feature:hover { border-color: var(--pink-strong); transform: translateY(-1px); }
+    .feature span { font-size: 20px; margin-right: 8px; }
+    .feature small { display: block; margin: 4px 0 0 34px; color: var(--muted); }
+    .messages { display: grid; gap: 16px; margin: 0 0 20px; }
+    .message { padding: 13px 16px; border-radius: 16px; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .message.user { margin-left: auto; background: var(--blue); }
+    .message.assistant { background: var(--paper); border: 1px solid var(--line); }
+    .composer { background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 20px; padding: 12px; }
+    .composer textarea { width: 100%; min-height: 54px; max-height: 180px; resize: vertical; border: 0; outline: 0; background: transparent; padding: 6px; color: var(--ink); }
+    .composer-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tool, .send { border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 8px 11px; }
+    .tool:hover { background: var(--pink); }
+    .send { border: 0; background: var(--pink-strong); color: #fff; font-weight: 700; min-width: 44px; }
+    .hint { text-align: center; color: var(--muted); font-size: 11px; margin: 10px 0 0; }
+    .mobile-menu { display: none; }
+    @media(max-width:760px) {
+      .app { grid-template-columns: 1fr; }
+      aside { display: none; position: fixed; z-index: 5; inset: 0 auto 0 0; width: min(300px,85vw); box-shadow: var(--shadow); }
+      aside.open { display: flex; }
+      .mobile-menu { display: inline-block; border: 0; background: transparent; font-size: 20px; }
+      header { padding: 12px 16px; }
+      .view { padding: 24px 14px; }
+      .cards { gap: 8px; }
+      .feature { padding: 12px; font-size: 13px; }
+      .composer-row { align-items: flex-end; }
+      .tools { max-width: 78%; }
+      .tool { padding: 7px 9px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside id="sidebar">
+    <div class="brand"><div class="logo">🍦</div> Vanilin Chat</div>
+    <button class="new-chat" id="newChat">＋ Новий чат</button>
+    <div class="section-title">Чати</div>
+    <nav class="history" id="history"></nav>
+    <div class="spacer"></div>
+    <div class="connection"><strong>Підключення помічника готується</strong>Інтерфейс уже тут; для відповідей ШІ ще під’єднаємо сервер.</div>
+    <button class="profile" id="profile"><span class="avatar">В</span><span><b>Профіль</b><br><small>Налаштування акаунта</small></span></button>
+  </aside>
+  <main>
+    <header><div><button class="mobile-menu" id="mobileMenu" aria-label="Відкрити меню">☰</button> <b id="chatTitle">Новий чат</b></div><div class="model">Vanilin Chat <span class="badge">Попередній інтерфейс</span></div></header>
+    <section class="view">
+      <div class="welcome" id="welcome">
+        <div class="logo" style="margin:0 auto 14px;width:54px;height:54px;font-size:28px">🍦</div>
+        <h1 class="hero">Привіт! Чим допомогти?</h1>
+        <p>Спілкуйся, шукай інформацію та створюй медіа в одному місці.</p>
+        <div class="cards">
+          <button class="feature" data-mode="Фото"><span>🎨</span><b>Створити фото</b><small>Стилі, редагування та варіанти</small></button>
+          <button class="feature" data-mode="Відео"><span>🎬</span><b>Створити відео</b><small>Оживити фото або згенерувати відео</small></button>
+          <button class="feature" data-mode="Пошук"><span>🔎</span><b>Пошук в інтернеті</b><small>Знайти актуальну інформацію</small></button>
+          <button class="feature" data-mode="Голос"><span>🎙️</span><b>Голосове повідомлення</b><small>Надіслати голос для розпізнавання</small></button>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="prompt" placeholder="Напиши повідомлення Vanilin Chat…" aria-label="Повідомлення"></textarea>
+        <div class="composer-row">
+          <div class="tools">
+            <button class="tool" type="button" data-mode="Фото">📷 Фото</button>
+            <button class="tool" type="button" data-mode="Відео">🎥 Відео</button>
+            <button class="tool" type="button" data-mode="Пошук">🔎 Пошук</button>
+            <button class="tool" type="button" data-mode="Підтримка">💬 Підтримка</button>
+          </div>
+          <button class="send" type="submit" aria-label="Надіслати">↑</button>
+        </div>
+      </form>
+      <p class="hint">Поки що це макет інтерфейсу. Щоб функції працювали, наступним кроком під’єднаємо безпечний сервер.</p>
+    </section>
+  </main>
+</div>
+<script>
+  const storageKey = "vanilin-chat-preview-v1";
+  let chats = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  let currentId = null;
+  const historyEl = document.getElementById("history");
+  const messagesEl = document.getElementById("messages");
+  const promptEl = document.getElementById("prompt");
+  const welcomeEl = document.getElementById("welcome");
+  const titleEl = document.getElementById("chatTitle");
+  function persist() { localStorage.setItem(storageKey, JSON.stringify(chats)); }
+  function currentChat() { return chats.find(chat => chat.id === currentId); }
+  function render() {
+    historyEl.replaceChildren();
+    chats.slice().reverse().forEach(chat => {
+      const button = document.createElement("button");
+      button.className = "chat-item" + (chat.id === currentId ? " active" : "");
+      button.textContent = chat.title || "Новий чат";
+      button.onclick = () => { currentId = chat.id; render(); };
+      historyEl.append(button);
+    });
+    const chat = currentChat();
+    titleEl.textContent = chat ? chat.title : "Новий чат";
+    messagesEl.replaceChildren();
+    if (chat) chat.messages.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "message " + item.role;
+      div.textContent = item.text;
+      messagesEl.append(div);
+    });
+    welcomeEl.hidden = !!(chat && chat.messages.length);
+  }
+  function newChat() {
+    const chat = { id: crypto.randomUUID(), title: "Новий чат", messages: [] };
+    chats.push(chat); currentId = chat.id; persist(); render(); promptEl.focus();
+  }
+  document.getElementById("newChat").onclick = newChat;
+  document.getElementById("composer").onsubmit = event => {
+    event.preventDefault();
+    const text = promptEl.value.trim();
+    if (!text) return;
+    if (!currentChat()) newChat();
+    const chat = currentChat();
+    chat.messages.push({ role: "user", text });
+    if (chat.title === "Новий чат") chat.title = text.slice(0, 36);
+    chat.messages.push({ role: "assistant", text: "Макет сайту готовий. Наступним кроком під’єднаємо відповідь ШІ до Vanilin Chat." });
+    promptEl.value = ""; persist(); render();
+  };
+  document.querySelectorAll("[data-mode]").forEach(button => button.onclick = () => {
+    promptEl.value = (promptEl.value ? promptEl.value + " " : "") + "[" + button.dataset.mode + "] ";
+    promptEl.focus();
+  });
+  document.getElementById("profile").onclick = () => alert("Профіль і вхід додамо разом із серверною частиною.");
+  document.getElementById("mobileMenu").onclick = () => document.getElementById("sidebar").classList.toggle("open");
+  render();
+</script>
+</body>
+</html>
