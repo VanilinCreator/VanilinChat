@@ -130,6 +130,7 @@
     </div>
     <button class="new-chat" id="newChat"><span>＋</span> Новий чат</button>
     <button class="side-link" id="searchChats"><span>⌕</span> Пошук чатів</button>
+    <button class="side-link" id="homeTab"><span>⌂</span> Головна</button>
     <button class="side-link" id="pluginsTab"><span>🧩</span> Плагіни</button>
     <div class="section-label">Твої чати</div>
     <nav class="history" id="history"><div class="empty-history">Тут з'являться твої чати</div></nav>
@@ -252,11 +253,17 @@
     document.getElementById("chatView").style.display = "flex";
     document.getElementById("pluginsPage").classList.remove("active");
     document.getElementById("pluginsTab").classList.remove("selected");
+    document.getElementById("homeTab").classList.remove("selected");
   }
   document.getElementById("pluginsTab").onclick = () => {
     document.getElementById("chatView").style.display = "none";
     document.getElementById("pluginsPage").classList.add("active");
     document.getElementById("pluginsTab").classList.add("selected");
+    sidebar.classList.remove("open");
+  };
+  document.getElementById("homeTab").onclick = () => {
+    showChatView();
+    document.getElementById("homeTab").classList.add("selected");
     sidebar.classList.remove("open");
   };
   function currentChat() { return chats.find(chat => chat.id === currentId); }
