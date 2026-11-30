@@ -141,7 +141,7 @@
   <aside id="sidebar">
     <div class="side-top">
       <div class="brand"><div class="logo">🍦</div> Vanilin</div>
-      <button class="icon-btn" id="closeSidebar" aria-label="Закрити меню">✕</button>
+      <button class="icon-btn" id="closeSidebar" type="button" aria-label="Закрити меню" title="Закрити меню">✕</button>
     </div>
     <button class="new-chat" id="newChat"><span>＋</span> Новий чат</button>
     <button class="side-link" id="searchChats"><span>⌕</span> Пошук чатів</button>
@@ -157,7 +157,7 @@
   <main>
     <header>
       <div class="header-left">
-        <button class="icon-btn mobile-menu" id="mobileMenu" aria-label="Відкрити меню">☰</button>
+        <button class="icon-btn mobile-menu" id="mobileMenu" type="button" aria-label="Відкрити меню" aria-controls="sidebar" aria-expanded="false">☰</button>
         <button class="model-button" id="modelInfo">Vanilin Chat <span style="color:#aaa;font-size:12px">⌄</span></button>
       </div>
       <div class="header-note">Твій простір для ідей</div>
@@ -239,13 +239,17 @@
   const titleEl = document.getElementById("modelInfo");
   const sidebar = document.getElementById("sidebar");
   const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+  const mobileMenuButton = document.getElementById("mobileMenu");
+  const closeSidebarButton = document.getElementById("closeSidebar");
   function closeSidebar() {
     sidebar.classList.remove("open");
     sidebarBackdrop.classList.remove("active");
+    mobileMenuButton.setAttribute("aria-expanded", "false");
   }
   function openSidebar() {
     sidebar.classList.add("open");
     sidebarBackdrop.classList.add("active");
+    mobileMenuButton.setAttribute("aria-expanded", "true");
   }
   function persist() { localStorage.setItem(storageKey, JSON.stringify(chats)); }
   function renderPlugins() {
@@ -353,12 +357,21 @@
   document.getElementById("help").onclick = () => alert("Це демонстраційна версія інтерфейсу. Історія зберігається локально у цьому браузері.");
   document.getElementById("searchChats").onclick = () => { const term = prompt("Знайти чат:"); if (!term) return; const match = chats.find(chat => (chat.title || "").toLowerCase().includes(term.toLowerCase())); if (match) { currentId = match.id; render(); } else alert("Чат не знайдено."); };
   document.getElementById("modelInfo").onclick = () => alert("Vanilin Chat — попередній вебінтерфейс. Модель ШІ ще не підключена.");
-  document.getElementById("mobileMenu").onclick = () => {
+  mobileMenuButton.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
     if (sidebar.classList.contains("open")) closeSidebar();
     else openSidebar();
-  };
-  document.getElementById("closeSidebar").onclick = closeSidebar;
-  sidebarBackdrop.onclick = closeSidebar;
+  });
+  closeSidebarButton.addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeSidebar();
+  });
+  sidebarBackdrop.addEventListener("click", closeSidebar);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeSidebar();
+  });
   renderPlugins();
   render();
 </script>
