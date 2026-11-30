@@ -104,10 +104,12 @@
     .plugin-note { margin-top:20px; color:#858585; font-size:12px; line-height:1.6; }
     [data-plugin].hidden-plugin { display:none !important; }
     @media(max-width:760px) { .plugin-grid { grid-template-columns:1fr; } .page { padding:25px 15px; } }
+    .sidebar-backdrop { display:none; }
     @media(max-width:760px) {
       .app { grid-template-columns:1fr; }
-      aside { display:none; position:fixed; z-index:10; inset:0 auto 0 0; width:min(300px,86vw); box-shadow:15px 0 50px #0008; }
+      aside { display:none; position:fixed; z-index:11; inset:0 auto 0 0; width:min(310px,88vw); max-width:calc(100vw - 42px); box-shadow:15px 0 50px #0008; padding:14px; }
       aside.open { display:flex; }
+      .sidebar-backdrop.active { display:block; position:fixed; z-index:10; inset:0; background:#0009; backdrop-filter:blur(2px); }
       .mobile-menu { display:grid; }
       header { padding:0 12px; }
       .header-note { display:none; }
@@ -123,6 +125,7 @@
 </head>
 <body>
 <div class="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <aside id="sidebar">
     <div class="side-top">
       <div class="brand"><div class="logo">🍦</div> Vanilin</div>
@@ -215,6 +218,15 @@
   const welcomeEl = document.getElementById("welcome");
   const titleEl = document.getElementById("modelInfo");
   const sidebar = document.getElementById("sidebar");
+  const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+  function closeSidebar() {
+    sidebar.classList.remove("open");
+    sidebarBackdrop.classList.remove("active");
+  }
+  function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarBackdrop.classList.add("active");
+  }
   function persist() { localStorage.setItem(storageKey, JSON.stringify(chats)); }
   function renderPlugins() {
     document.querySelectorAll("[data-plugin]").forEach(button => {
@@ -259,12 +271,12 @@
     document.getElementById("chatView").style.display = "none";
     document.getElementById("pluginsPage").classList.add("active");
     document.getElementById("pluginsTab").classList.add("selected");
-    sidebar.classList.remove("open");
+    closeSidebar();
   };
   document.getElementById("homeTab").onclick = () => {
     showChatView();
     document.getElementById("homeTab").classList.add("selected");
-    sidebar.classList.remove("open");
+    closeSidebar();
   };
   function currentChat() { return chats.find(chat => chat.id === currentId); }
   function render() {
@@ -277,7 +289,7 @@
       button.className = "chat-item" + (chat.id === currentId ? " active" : "");
       button.textContent = chat.title || "Новий чат";
       button.title = chat.title || "Новий чат";
-      button.onclick = () => { currentId = chat.id; render(); sidebar.classList.remove("open"); };
+      button.onclick = () => { currentId = chat.id; render(); closeSidebar(); };
       historyEl.append(button);
     });
     const chat = currentChat();
@@ -294,7 +306,7 @@
   }
   function newChat() {
     const chat = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), title: "Новий чат", messages: [] };
-    chats.push(chat); currentId = chat.id; persist(); render(); promptEl.focus(); sidebar.classList.remove("open");
+    chats.push(chat); currentId = chat.id; persist(); render(); promptEl.focus(); closeSidebar();
   }
   document.getElementById("newChat").onclick = () => { showChatView(); newChat(); };
   document.getElementById("composer").onsubmit = event => {
@@ -320,8 +332,12 @@
   document.getElementById("help").onclick = () => alert("Це демонстраційна версія інтерфейсу. Історія зберігається локально у цьому браузері.");
   document.getElementById("searchChats").onclick = () => { const term = prompt("Знайти чат:"); if (!term) return; const match = chats.find(chat => (chat.title || "").toLowerCase().includes(term.toLowerCase())); if (match) { currentId = match.id; render(); } else alert("Чат не знайдено."); };
   document.getElementById("modelInfo").onclick = () => alert("Vanilin Chat — попередній вебінтерфейс. Модель ШІ ще не підключена.");
-  document.getElementById("mobileMenu").onclick = () => sidebar.classList.toggle("open");
-  document.getElementById("closeSidebar").onclick = () => sidebar.classList.remove("open");
+  document.getElementById("mobileMenu").onclick = () => {
+    if (sidebar.classList.contains("open")) closeSidebar();
+    else openSidebar();
+  };
+  document.getElementById("closeSidebar").onclick = closeSidebar;
+  sidebarBackdrop.onclick = closeSidebar;
   renderPlugins();
   render();
 </script>
