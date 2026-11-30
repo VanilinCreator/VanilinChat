@@ -83,6 +83,22 @@
     .send:disabled { opacity:.4; cursor:not-allowed; }
     .hint { color:#858585; font-size:10px; text-align:center; margin:9px 0 0; }
     .empty-history { color:#777; font-size:12px; padding:8px 10px; }
+    .side-link.selected { background:#343434; color:#fff; }
+    .page { display:none; width:min(900px,100%); margin:0 auto; padding:34px 24px; flex:1; }
+    .page.active { display:block; }
+    .page-title { font-size:28px; letter-spacing:-.04em; margin:0 0 7px; }
+    .page-subtitle { color:var(--muted); margin:0 0 26px; }
+    .plugin-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .plugin-card { border:1px solid var(--line); background:#292929; border-radius:16px; padding:18px; min-height:210px; display:flex; flex-direction:column; }
+    .plugin-icon { width:46px; height:46px; border-radius:13px; display:grid; place-items:center; background:#3a353a; font-size:24px; margin-bottom:14px; }
+    .plugin-card h3 { margin:0 0 5px; font-size:16px; }
+    .plugin-card p { color:var(--muted); font-size:13px; margin:0 0 18px; }
+    .plugin-status { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .soon { color:#d6a7bd; background:#d6a7bd18; border:1px solid #d6a7bd30; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+    .plugin-action { border:1px solid var(--line); background:#393939; color:#888; border-radius:9px; padding:8px 12px; font-size:12px; cursor:not-allowed; }
+    .plugin-note { margin-top:20px; color:#858585; font-size:12px; line-height:1.6; }
+    [data-plugin].hidden-plugin { display:none !important; }
+    @media(max-width:760px) { .plugin-grid { grid-template-columns:1fr; } .page { padding:25px 15px; } }
     @media(max-width:760px) {
       .app { grid-template-columns:1fr; }
       aside { display:none; position:fixed; z-index:10; inset:0 auto 0 0; width:min(300px,86vw); box-shadow:15px 0 50px #0008; }
@@ -109,6 +125,7 @@
     </div>
     <button class="new-chat" id="newChat"><span>＋</span> Новий чат</button>
     <button class="side-link" id="searchChats"><span>⌕</span> Пошук чатів</button>
+    <button class="side-link" id="pluginsTab"><span>🧩</span> Плагіни</button>
     <div class="section-label">Твої чати</div>
     <nav class="history" id="history"><div class="empty-history">Тут з'являться твої чати</div></nav>
     <div class="side-bottom">
@@ -124,16 +141,38 @@
       </div>
       <div class="header-note">Твій простір для ідей</div>
     </header>
-    <section class="view">
+    <section class="page" id="pluginsPage">
+      <h1 class="page-title">Плагіни</h1>
+      <p class="page-subtitle">Додавай нові можливості до Vanilin Chat. Встановлені плагіни відкриватимуть відповідні інструменти.</p>
+      <div class="plugin-grid">
+        <article class="plugin-card">
+          <div class="plugin-icon">🎬</div><h3>Генерація відео</h3>
+          <p>Створюй відео за текстовим описом або ідеєю.</p>
+          <div class="plugin-status"><span class="soon">Скоро</span><button class="plugin-action" disabled>Завантажити</button></div>
+        </article>
+        <article class="plugin-card">
+          <div class="plugin-icon">🎨</div><h3>Генерація фото</h3>
+          <p>Створюй зображення за допомогою штучного інтелекту.</p>
+          <div class="plugin-status"><span class="soon">Скоро</span><button class="plugin-action" disabled>Завантажити</button></div>
+        </article>
+        <article class="plugin-card">
+          <div class="plugin-icon">🎵</div><h3>Генерація пісень</h3>
+          <p>Створюй оригінальні пісні за своїм задумом.</p>
+          <div class="plugin-status"><span class="soon">Скоро</span><button class="plugin-action" disabled>Завантажити</button></div>
+        </article>
+      </div>
+      <p class="plugin-note">Поки що ці три плагіни готуються до запуску. Коли плагін стане доступним, його можна буде завантажити тут. До встановлення відповідна кнопка генерації не з’являтиметься в чаті.</p>
+    </section>
+    <section class="view" id="chatView">
       <div class="welcome" id="welcome">
         <div class="hero-logo">🍦</div>
         <h1 class="hero">З чого почнемо?</h1>
         <p>Запитай про що завгодно або обери одну з можливостей.</p>
         <div class="cards">
-          <button class="feature" data-mode="Фото"><span class="emoji">🎨</span><span><b>Створити фото</b><small>Ідеї та редагування зображень</small></span></button>
-          <button class="feature" data-mode="Відео"><span class="emoji">🎬</span><span><b>Створити відео</b><small>Сценарії та відеоідеї</small></span></button>
+          <button class="feature hidden-plugin" data-mode="Фото" data-plugin="photo"><span class="emoji">🎨</span><span><b>Створити фото</b><small>Генерація зображень</small></span></button>
+          <button class="feature hidden-plugin" data-mode="Відео" data-plugin="video"><span class="emoji">🎬</span><span><b>Створити відео</b><small>Генерація відео</small></span></button>
           <button class="feature" data-mode="Пошук"><span class="emoji">🔎</span><span><b>Пошук в інтернеті</b><small>Допомога з пошуком інформації</small></span></button>
-          <button class="feature" data-mode="Голос"><span class="emoji">🎙️</span><span><b>Голосове повідомлення</b><small>Робота з голосом</small></span></button>
+          <button class="feature hidden-plugin" data-mode="Пісні" data-plugin="music"><span class="emoji">🎵</span><span><b>Створити пісню</b><small>Генерація музики</small></span></button>
         </div>
       </div>
       <div class="messages" id="messages" aria-live="polite"></div>
@@ -142,8 +181,9 @@
           <textarea id="prompt" rows="1" placeholder="Напиши повідомлення..." aria-label="Повідомлення"></textarea>
           <div class="composer-row">
             <div class="tools">
-              <button class="tool" type="button" data-mode="Фото">＋ Фото</button>
-              <button class="tool" type="button" data-mode="Відео">🎥 Відео</button>
+              <button class="tool hidden-plugin" type="button" data-mode="Фото" data-plugin="photo">＋ Фото</button>
+              <button class="tool hidden-plugin" type="button" data-mode="Відео" data-plugin="video">🎥 Відео</button>
+              <button class="tool hidden-plugin" type="button" data-mode="Пісні" data-plugin="music">🎵 Пісні</button>
               <button class="tool" type="button" data-mode="Пошук">⌕ Пошук</button>
               <button class="tool" type="button" data-mode="Підтримка">💬 Підтримка</button>
             </div>
@@ -157,6 +197,9 @@
 </div>
 <script>
   const storageKey = "vanilin-chat-preview-v2";
+  const installedPluginsKey = "vanilin-chat-installed-plugins";
+  let installedPlugins = [];
+  try { installedPlugins = JSON.parse(localStorage.getItem(installedPluginsKey) || "[]"); if (!Array.isArray(installedPlugins)) installedPlugins = []; } catch { installedPlugins = []; }
   let chats = [];
   try { chats = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (!Array.isArray(chats)) chats = []; } catch { chats = []; }
   let currentId = null;
@@ -167,6 +210,22 @@
   const titleEl = document.getElementById("modelInfo");
   const sidebar = document.getElementById("sidebar");
   function persist() { localStorage.setItem(storageKey, JSON.stringify(chats)); }
+  function renderPlugins() {
+    document.querySelectorAll("[data-plugin]").forEach(button => {
+      button.classList.toggle("hidden-plugin", !installedPlugins.includes(button.dataset.plugin));
+    });
+  }
+  function showChatView() {
+    document.getElementById("chatView").style.display = "flex";
+    document.getElementById("pluginsPage").classList.remove("active");
+    document.getElementById("pluginsTab").classList.remove("selected");
+  }
+  document.getElementById("pluginsTab").onclick = () => {
+    document.getElementById("chatView").style.display = "none";
+    document.getElementById("pluginsPage").classList.add("active");
+    document.getElementById("pluginsTab").classList.add("selected");
+    sidebar.classList.remove("open");
+  };
   function currentChat() { return chats.find(chat => chat.id === currentId); }
   function render() {
     historyEl.replaceChildren();
@@ -197,7 +256,7 @@
     const chat = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), title: "Новий чат", messages: [] };
     chats.push(chat); currentId = chat.id; persist(); render(); promptEl.focus(); sidebar.classList.remove("open");
   }
-  document.getElementById("newChat").onclick = newChat;
+  document.getElementById("newChat").onclick = () => { showChatView(); newChat(); };
   document.getElementById("composer").onsubmit = event => {
     event.preventDefault();
     const text = promptEl.value.trim();
@@ -212,6 +271,7 @@
   promptEl.addEventListener("input", () => { promptEl.style.height = "auto"; promptEl.style.height = Math.min(promptEl.scrollHeight,180) + "px"; });
   promptEl.addEventListener("keydown", event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); document.getElementById("composer").requestSubmit(); } });
   document.querySelectorAll("[data-mode]").forEach(button => button.onclick = () => {
+    if (button.dataset.plugin && !installedPlugins.includes(button.dataset.plugin)) return;
     const mode = button.dataset.mode;
     promptEl.value = (promptEl.value ? promptEl.value + " " : "") + "[" + mode + "] ";
     promptEl.focus(); promptEl.dispatchEvent(new Event("input"));
@@ -222,6 +282,7 @@
   document.getElementById("modelInfo").onclick = () => alert("Vanilin Chat — попередній вебінтерфейс. Модель ШІ ще не підключена.");
   document.getElementById("mobileMenu").onclick = () => sidebar.classList.toggle("open");
   document.getElementById("closeSidebar").onclick = () => sidebar.classList.remove("open");
+  renderPlugins();
   render();
 </script>
 </body>
