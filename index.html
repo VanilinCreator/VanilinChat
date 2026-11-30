@@ -95,7 +95,12 @@
     .plugin-card p { color:var(--muted); font-size:13px; margin:0 0 18px; }
     .plugin-status { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .soon { color:#d6a7bd; background:#d6a7bd18; border:1px solid #d6a7bd30; padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; }
-    .plugin-action { border:1px solid var(--line); background:#393939; color:#888; border-radius:9px; padding:8px 12px; font-size:12px; cursor:not-allowed; }
+    .plugin-action { border:1px solid var(--line); background:#393939; color:#ddd; border-radius:9px; padding:8px 12px; font-size:12px; cursor:pointer; transition:background .15s,border-color .15s; }
+    .plugin-action:hover { background:#484848; border-color:#ffffff35; }
+    .plugin-action.installed { background:#d6a7bd; color:#242024; border-color:transparent; }
+    .plugin-action.installed:hover { background:#e2bbce; }
+    .plugin-state { color:var(--muted); font-size:11px; }
+    .plugin-state.ready { color:#a8d7b4; }
     .plugin-note { margin-top:20px; color:#858585; font-size:12px; line-height:1.6; }
     [data-plugin].hidden-plugin { display:none !important; }
     @media(max-width:760px) { .plugin-grid { grid-template-columns:1fr; } .page { padding:25px 15px; } }
@@ -145,23 +150,23 @@
       <h1 class="page-title">Плагіни</h1>
       <p class="page-subtitle">Додавай нові можливості до Vanilin Chat. Встановлені плагіни відкриватимуть відповідні інструменти.</p>
       <div class="plugin-grid">
-        <article class="plugin-card">
+        <article class="plugin-card" data-plugin-card="video">
           <div class="plugin-icon">🎬</div><h3>Генерація відео</h3>
           <p>Створюй відео за текстовим описом або ідеєю.</p>
-          <div class="plugin-status"><span class="soon">Скоро</span><button class="plugin-action" disabled>Завантажити</button></div>
+          <div class="plugin-status"><span class="plugin-state" data-plugin-state="video">Не встановлено</span><button class="plugin-action" type="button" data-install-plugin="video">Встановити</button></div>
         </article>
-        <article class="plugin-card">
+        <article class="plugin-card" data-plugin-card="photo">
           <div class="plugin-icon">🎨</div><h3>Генерація фото</h3>
           <p>Створюй зображення за допомогою штучного інтелекту.</p>
-          <div class="plugin-status"><span class="soon">Скоро</span><button class="plugin-action" disabled>Завантажити</button></div>
+          <div class="plugin-status"><span class="plugin-state" data-plugin-state="photo">Не встановлено</span><button class="plugin-action" type="button" data-install-plugin="photo">Встановити</button></div>
         </article>
-        <article class="plugin-card">
+        <article class="plugin-card" data-plugin-card="music">
           <div class="plugin-icon">🎵</div><h3>Генерація пісень</h3>
           <p>Створюй оригінальні пісні за своїм задумом.</p>
-          <div class="plugin-status"><span class="soon">Скоро</span><button class="plugin-action" disabled>Завантажити</button></div>
+          <div class="plugin-status"><span class="plugin-state" data-plugin-state="music">Скоро</span><button class="plugin-action" type="button" data-install-plugin="music" disabled>Скоро</button></div>
         </article>
       </div>
-      <p class="plugin-note">Поки що ці три плагіни готуються до запуску. Коли плагін стане доступним, його можна буде завантажити тут. До встановлення відповідна кнопка генерації не з’являтиметься в чаті.</p>
+      <p class="plugin-note">Встановлені плагіни зберігаються в цьому браузері. Після встановлення відповідна кнопка з’явиться в чаті. Підключення реальних генераторів до серверної частини буде окремим наступним кроком.</p>
     </section>
     <section class="view" id="chatView">
       <div class="welcome" id="welcome">
@@ -214,7 +219,35 @@
     document.querySelectorAll("[data-plugin]").forEach(button => {
       button.classList.toggle("hidden-plugin", !installedPlugins.includes(button.dataset.plugin));
     });
+    document.querySelectorAll("[data-plugin-card]").forEach(card => {
+      const id = card.dataset.pluginCard;
+      const isInstalled = installedPlugins.includes(id);
+      const state = card.querySelector("[data-plugin-state]");
+      const action = card.querySelector("[data-install-plugin]");
+      if (state && id !== "music") {
+        state.textContent = isInstalled ? "Встановлено" : "Не встановлено";
+        state.classList.toggle("ready", isInstalled);
+      }
+      if (action && id !== "music") {
+        action.textContent = isInstalled ? "Видалити" : "Встановити";
+        action.classList.toggle("installed", isInstalled);
+        action.setAttribute("aria-label", (isInstalled ? "Видалити " : "Встановити ") + id);
+      }
+    });
   }
+  document.querySelectorAll("[data-install-plugin]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = button.dataset.installPlugin;
+      if (id === "music") return;
+      if (installedPlugins.includes(id)) {
+        installedPlugins = installedPlugins.filter(plugin => plugin !== id);
+      } else {
+        installedPlugins.push(id);
+      }
+      localStorage.setItem(installedPluginsKey, JSON.stringify(installedPlugins));
+      renderPlugins();
+    });
+  });
   function showChatView() {
     document.getElementById("chatView").style.display = "flex";
     document.getElementById("pluginsPage").classList.remove("active");
